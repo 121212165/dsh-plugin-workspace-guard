@@ -1,0 +1,14 @@
+# Mounts workspace-guard into a dsh profile. Works without extra host plugins.
+- insert:
+    - id: workspace-guard
+      name: dsh-plugin-workspace-guard
+      config:
+        enabled: true
+        # dataPath: ~/.dsh/workspace-guard
+        # Empty lists fall back to the built-in defaults documented in README.
+        protectedGlobs: []
+        denyGlobs: []
+        allowGlobs: []
+        dangerousPatterns: []
+        blockReads: false
+        order: 640

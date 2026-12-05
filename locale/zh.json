@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "工作区护栏",
+    "description": "敏感路径与危险命令的前置拦截：.env、私钥、云凭据写入前拒绝，rm -rf / 等命令执行前拦截，违规落 JSONL；/guard /guard-check /guard-log"
+  }
+}
