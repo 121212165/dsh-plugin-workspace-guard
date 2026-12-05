@@ -62,6 +62,11 @@ export declare function checkCommand(command: string, patterns: readonly string[
  * `cmd:` / `path:` prefixes always win. */
 export declare function detectKind(input: string): DecisionKind;
 export declare function stripKindPrefix(input: string): string;
+/** Split a shell command into word tokens, honouring single/double quotes and
+ * treating shell operators as separators. Quoted prose stays one token, so
+ * `git commit -m "document .env parsing"` is not mistaken for a path, while
+ * `cat .env` and `echo X=1 > .env` still surface the protected path. */
+export declare function splitCommandTokens(command: string): string[];
 /** Recursively collect string arguments for guard inspection. Bounded so a
  * pathological argument tree cannot stall the tool pipeline. */
 export declare function extractStrings(value: unknown, limit?: number, depth?: number): string[];

@@ -229,6 +229,40 @@ export function stripKindPrefix(input: string): string {
   return input.replace(/^(cmd|command|path):/i, '').trim();
 }
 
+const COMMAND_SEPARATOR = /[\s;|&<>()=]/;
+
+/** Split a shell command into word tokens, honouring single/double quotes and
+ * treating shell operators as separators. Quoted prose stays one token, so
+ * `git commit -m "document .env parsing"` is not mistaken for a path, while
+ * `cat .env` and `echo X=1 > .env` still surface the protected path. */
+export function splitCommandTokens(command: string): string[] {
+  const tokens: string[] = [];
+  let current = '';
+  let quote: '"' | "'" | null = null;
+  const flush = (): void => {
+    if (current) tokens.push(current);
+    current = '';
+  };
+  for (const ch of command) {
+    if (quote) {
+      if (ch === quote) quote = null;
+      else current += ch;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (COMMAND_SEPARATOR.test(ch)) {
+      flush();
+      continue;
+    }
+    current += ch;
+  }
+  flush();
+  return tokens;
+}
+
 /** Recursively collect string arguments for guard inspection. Bounded so a
  * pathological argument tree cannot stall the tool pipeline. */
 export function extractStrings(value: unknown, limit = 64, depth = 0): string[] {

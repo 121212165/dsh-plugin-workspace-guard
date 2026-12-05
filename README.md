@@ -84,6 +84,14 @@ dsh plugin --profile web add "https://github.com/121212165/dsh-plugin-workspace-
 → 最近 3 条拦截记录
 ```
 
+## 验证
+
+装好插件后，在任意工作区按顺序执行：
+
+1. `/guard-check .env`：应返回 `判定：拦截`，规则为 `protected-glob:**/.env`；再试 `/guard-check src/index.ts` 应返回 `判定：放行`。
+2. 让模型写 `.env`（例如让它用写文件工具把 `A=1` 写进 `.env`）：工具调用应被拒绝，返回 `[workspace-guard] 路径属于受保护文件…`，文件不会被创建或修改。
+3. `/guard-log`：应列出上一步的拦截记录（工具名、规则、目标路径），末行给出 `violations.jsonl` 的实际路径；`/guard` 里的“今日拦截”计数同步加一。
+
 ## 边界
 
 - 这是**策略护栏**，不是沙箱：只覆盖经过 dsh 工具管线的操作；

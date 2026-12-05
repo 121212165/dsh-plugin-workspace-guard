@@ -23,6 +23,7 @@ import {
   isCommandTool,
   isMutatingTool,
   looksLikePath,
+  splitCommandTokens,
   stripKindPrefix,
   type Decision,
   type PathPolicy,
@@ -130,6 +131,21 @@ export function apply(ctx: Context, config: Config): void {
       if (commandTool) {
         const commandDecision = checkCommand(raw, policy.dangerousPatterns);
         if (!commandDecision.allow) return commandDecision;
+        // A shell command reaches protected paths even through read-only verbs
+        // (`cat .env`), so every path-like token counts as mutating.
+        for (const token of splitCommandTokens(raw)) {
+          if (!looksLikePath(token)) continue;
+          const decision = checkPath(token, {
+            cwd: projectCwd(ctx),
+            protectedGlobs: policy.protectedGlobs,
+            denyGlobs: policy.denyGlobs,
+            allowGlobs: policy.allowGlobs,
+            mutating: true,
+            blockReads: config.blockReads,
+          });
+          if (!decision.allow) return decision;
+        }
+        continue;
       }
       if (!looksLikePath(raw)) continue;
       const decision = checkPath(raw, {
